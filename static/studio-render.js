@@ -351,7 +351,9 @@
       ctx.save();
       ctx.clip();
       addFabricTexture(ctx, cx - shW * 1.5, shY - 30, shW * 3, hemY - shY + 40, "wool");
+      applyGarmentSheen(ctx, cx, shY, shW, hipY, h);
       ctx.restore();
+      ctx.beginPath();
 
       // Inner V-opening showing crisp white base collar
       ctx.fillStyle = "#F4F1EA";
@@ -441,7 +443,9 @@
       ctx.save();
       ctx.clip();
       addFabricTexture(ctx, cx - shW * 1.6, shY - 30, shW * 3.2, hemY - shY + 60, "selvedge");
+      applyGarmentSheen(ctx, cx, shY, shW, hipY, h);
       ctx.restore();
+      ctx.beginPath();
 
       // Selvedge jacket collar, placket, twin chest pockets & architectural topstitching
       ctx.strokeStyle = "rgba(94, 84, 70, 0.38)";
@@ -505,6 +509,10 @@
       ctx.fill();
 
       ctx.shadowColor = "transparent";
+      ctx.save();
+      ctx.clip();
+      applyGarmentSheen(ctx, cx, shY, shW, hipY, h);
+      ctx.restore();
       ctx.strokeStyle = "rgba(22, 22, 20, 0.18)";
       ctx.lineWidth = 1.2;
       ctx.stroke();
@@ -570,7 +578,9 @@
       ctx.save();
       ctx.clip();
       addFabricTexture(ctx, cx - shW * 1.4, shY - 50, shW * 2.8, hemY - shY + 70, "rib");
+      applyGarmentSheen(ctx, cx, shY, shW, hipY, h);
       ctx.restore();
+      ctx.beginPath();
 
       // Ribbed cuffs & hem band
       ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
@@ -583,15 +593,16 @@
       ctx.stroke();
     }
 
-    // Subtle directional key-light highlight sheen on left shoulder & torso
+    ctx.restore();
+  }
+
+  function applyGarmentSheen(ctx, cx, shY, shW, hipY, h) {
     const sheenGrad = ctx.createLinearGradient(cx - shW, shY, cx + shW * 0.6, hipY);
     sheenGrad.addColorStop(0, "rgba(255, 255, 255, 0.11)");
     sheenGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.0)");
-    sheenGrad.addColorStop(1, "rgba(0, 0, 0, 0.10)");
+    sheenGrad.addColorStop(1, "rgba(0, 0, 0, 0.09)");
     ctx.fillStyle = sheenGrad;
-    ctx.fillRect(cx - shW * 1.5, shY - h * 0.06, shW * 3, h * 0.62);
-
-    ctx.restore();
+    ctx.fillRect(cx - shW * 1.8, shY - h * 0.08, shW * 3.6, h * 0.72);
   }
 
   function drawCoverImage(ctx, img, w, h) {
