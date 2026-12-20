@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtelierFit — Virtual Try-On, Fit Risk &amp; Capsule Intelligence</title>
+  <meta name="description" content="Editorial virtual fitting studio powered by the Clothsy AI Try-On API, deterministic garment ease mechanics, and return-cost analytics.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <a class="skip-link" href="#studio">Skip to fitting studio</a>
+
+  <!-- Top Editorial Masthead -->
+  <header class="masthead" role="banner">
+    <div class="container masthead-inner">
+      <a class="wordmark" href="#top" aria-label="AtelierFit home">AtelierFit</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#studio">Try-On Studio</a>
+        <a href="#fit">Fit Analyzer</a>
+        <a href="#impact">Capsule &amp; Impact</a>
+      </nav>
+      <div class="masthead-actions">
+        <button type="button" id="openSettingsBtn" class="mode-pill" aria-haspopup="dialog" aria-controls="settingsDrawer">
+          <span class="mode-dot" id="modeDot" aria-hidden="true"></span>
+          <span id="modePillLabel">Demo Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Section 1: Editorial Hero -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="section-tag">Virtual Fitting &amp; Garment Mechanics</p>
+          <h1>Will it fit? Will you wear it?</h1>
+          <p class="hero-lead">
+            Try a piece with Clothsy AI, compare six sizes against your measurements,
+            then see how many outfits you can make with clothes you already own.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#studio">Open fitting studio</a>
+            <button type="button" class="btn btn-outline" id="heroSettingsBtn">Configure Clothsy key</button>
+          </div>
+
+          <dl class="hero-facts" aria-label="Key product metrics">
+            <div class="fact-item">
+              <dt>Sizes per piece</dt>
+              <dd class="tabular">XS – XXL</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Anatomical fit zones</dt>
+              <dd class="tabular">4 zones</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Clothsy API v1 proxy</dt>
+              <dd id="heroApiModeText">Demo ready</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-plate">
+          <div class="editorial-frame">
+            <canvas id="heroPreviewCanvas" width="720" height="840" aria-label="Editorial studio preview of selected garment"></canvas>
+            <div class="plate-overlay-bar">
+              <div>
+                <span class="plate-sku" id="heroSku">AF-01-OW</span>
+                <span class="plate-title" id="heroGarmentName">Double-Breasted Boiled Wool Overcoat</span>
+              </div>
+              <div class="plate-badge" id="heroFitPill">Size M · 95% match</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Virtual Try-On Studio -->
+    <section id="studio" class="studio-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-tag">01 / Virtual Try-On Studio</p>
+            <h2>See the silhouette on your frame.</h2>
+          </div>
+          <p class="section-subtitle">
+            Drag the divider to compare local illustrations in Demo Mode.
+            For a Clothsy AI preview, connect your key and upload a consenting adult’s photo.
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Studio Controls Column -->
+          <div class="studio-controls">
+            <div class="control-block">
+              <div class="block-head">
+                <h3>Select archive garment</h3>
+                <label class="text-action" for="garmentFileInput">
+                  Upload custom piece
+                  <input type="file" id="garmentFileInput" accept="image/jpeg,image/png" hidden>
+                </label>
+              </div>
+              <div id="catalogGrid" class="catalog-list" role="radiogroup" aria-label="Archive garments"></div>
+              <div id="customGarmentChip" class="upload-chip hidden">
+                <span id="customGarmentName">Custom garment uploaded</span>
+                <button type="button" id="clearGarmentBtn" class="chip-clear" aria-label="Remove custom garment">Remove</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head">
+                <h3>Select shopper portrait</h3>
+                <label class="text-action" for="personFileInput">
+                  Upload photo (JPG/PNG)
+                  <input type="file" id="personFileInput" accept="image/jpeg,image/png" hidden>
+                </label>
+              </div>
+              <div class="model-tabs" id="modelSelector" role="radiogroup" aria-label="Studio silhouette presets">
+                <button type="button" class="model-tab is-active" data-model="tall" role="radio" aria-checked="true">
+                  <span class="model-name">Frame 01</span>
+                  <span class="model-meta">178 cm · Balanced</span>
+                </button>
+                <button type="button" class="model-tab" data-model="medium" role="radio" aria-checked="false">
+                  <span class="model-name">Frame 02</span>
+                  <span class="model-meta">170 cm · Tailored</span>
+                </button>
+                <button type="button" class="model-tab" data-model="compact" role="radio" aria-checked="false">
+                  <span class="model-name">Frame 03</span>
+                  <span class="model-meta">162 cm · Petite</span>
+                </button>
+              </div>
+              <div id="customPersonChip" class="upload-chip hidden">
+                <span id="customPersonName">Custom portrait uploaded</span>
+                <button type="button" id="clearPersonBtn" class="chip-clear" aria-label="Remove custom portrait">Remove</button>
+              </div>
+            </div>
+
+            <div class="control-block consent-block">
+              <label class="consent-label" for="consentCheckbox">
+                <input type="checkbox" id="consentCheckbox">
+                <span>
+                  <strong>Shopper consent (18+ required)</strong> — I confirm the person pictured is an adult
+                  and explicitly consents to virtual try-on processing (<code>consent: true</code>).
+                </span>
+              </label>
+
+              <div class="live-options hidden" id="liveEndpointRow">
+                <span class="field-mini-label">Clothsy dispatch mode</span>
+                <div class="segmented-sm" role="radiogroup" aria-label="Clothsy API mode">
+                  <button type="button" class="seg-btn is-active" data-dispatch="async">Async Poll</button>
+                  <button type="button" class="seg-btn" data-dispatch="sync">Sync Wait</button>
+                </div>
+              </div>
+
+              <div class="action-stack">
+                <button type="button" id="runTryonBtn" class="btn btn-primary btn-full">Generate virtual try-on</button>
+                <button type="button" id="resetTryonBtn" class="btn btn-outline btn-full hidden">Reset comparison view</button>
+              </div>
+
+              <div class="pipeline-status" id="pipelineStatus" role="status" aria-live="polite">
+                <span class="status-label">Status</span>
+                <span class="status-value" id="pipelineStatusText">Ready — Demo synthesis active (0 credits required)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Visual Stage -->
+          <div class="studio-stage-wrap">
+            <div class="stage-frame" id="stageFrame">
+              <div class="comparison-viewport" id="comparisonViewport">
+                <!-- Base (Before) layer -->
+                <canvas id="beforeCanvas" width="840" height="1000" aria-label="Original shopper silhouette before try-on"></canvas>
+
+                <!-- Clipped (After) layer -->
+                <div class="after-layer" id="afterLayer">
+                  <canvas id="afterCanvas" width="840" height="1000" aria-label="Virtual try-on garment drape preview"></canvas>
+                  <img id="liveResultImg" class="live-result-img hidden" alt="Clothsy AI virtual try-on output">
+                </div>
+
+                <!-- Comparison Divider -->
+                <div class="compare-divider" id="compareDivider" aria-hidden="true">
+                  <div class="compare-handle">
+                    <span class="handle-bars"></span>
+                  </div>
+                </div>
+
+                <!-- Accessible range control layered over stage -->
+                <input
+                  type="range"
+                  id="compareSlider"
+                  class="compare-range"
+                  min="0"
+                  max="100"
+                  value="68"
+                  aria-label="Slide to compare original silhouette and virtual try-on result"
+                >
+
+                <!-- Quiet Labels -->
+                <span class="stage-corner corner-left">Original</span>
+                <span class="stage-corner corner-right" id="afterCornerLabel">Local illustration</span>
+              </div>
+
+              <div class="stage-spec-bar" id="stageSpecBar">
+                <div class="spec-cell">
+                  <span class="spec-k">Garment</span>
+                  <span class="spec-v" id="specTitle">Double-Breasted Boiled Wool Overcoat</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-k">Cut</span>
+                  <span class="spec-v" id="specCut">Regular</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-k">Stretch</span>
+                  <span class="spec-v tabular" id="specStretch">1.5%</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-k">Weight</span>
+                  <span class="spec-v tabular" id="specWeight">540 gsm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Smart Size & Fit Risk Analyzer -->
+    <section id="fit" class="fit-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-tag">02 / Smart Size &amp; Fit Risk Analyzer</p>
+            <h2>Where will it feel tight?</h2>
+          </div>
+          <p class="section-subtitle">
+            Compare your measurements with the selected catalog size chart. Scores are estimates.
+            Custom photos change the preview only. They do not supply measurements.
+          </p>
+        </div>
+
+        <div class="fit-grid">
+          <!-- Body & Garment Mechanics Inputs -->
+          <form class="fit-inputs" id="fitForm" novalidate>
+            <div class="block-head">
+              <h3>Body proportions</h3>
+              <div class="segmented-sm" id="unitToggle" role="radiogroup" aria-label="Measurement unit">
+                <button type="button" class="seg-btn is-active" data-unit="cm">cm</button>
+                <button type="button" class="seg-btn" data-unit="in">in</button>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="inputHeight">Height</label>
+                <output id="outHeight" class="tabular">178 cm</output>
+              </div>
+              <input type="range" id="inputHeight" min="148" max="204" step="1" value="178">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="inputChest">Chest / Bust</label>
+                <output id="outChest" class="tabular">96 cm</output>
+              </div>
+              <input type="range" id="inputChest" min="76" max="132" step="1" value="96">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="inputShoulder">Shoulder Width</label>
+                <output id="outShoulder" class="tabular">44.5 cm</output>
+              </div>
+              <input type="range" id="inputShoulder" min="36" max="54" step="0.5" value="44.5">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="inputWaist">Natural Waist</label>
+                <output id="outWaist" class="tabular">80 cm</output>
+              </div>
+              <input type="range" id="inputWaist" min="60" max="122" step="1" value="80">
+            </div>
+
+            <hr class="hairline">
+
+            <div class="block-head">
+              <h3>Cut &amp; fabric mechanics</h3>
+              <button type="button" id="syncGarmentDefaultsBtn" class="text-action">Reset to garment spec</button>
+            </div>
+
+            <div class="field-stack">
+              <span class="field-mini-label">Garment silhouette cut</span>
+              <div class="segmented-3" id="cutToggle" role="radiogroup" aria-label="Garment cut silhouette">
+                <button type="button" class="seg-btn" data-cut="Slim">Slim</button>
+                <button type="button" class="seg-btn is-active" data-cut="Regular">Regular</button>
+                <button type="button" class="seg-btn" data-cut="Oversized">Oversized</button>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="inputStretch">Fabric Lateral Stretch</label>
+                <output id="outStretch" class="tabular">1.5%</output>
+              </div>
+              <input type="range" id="inputStretch" min="0" max="20" step="0.5" value="1.5">
+            </div>
+
+            <div class="field-stack">
+              <span class="field-mini-label">Personal drape preference</span>
+              <div class="segmented-3" id="prefToggle" role="radiogroup" aria-label="Fit preference">
+                <button type="button" class="seg-btn" data-pref="Tailored">Tailored</button>
+                <button type="button" class="seg-btn is-active" data-pref="Balanced">Balanced</button>
+                <button type="button" class="seg-btn" data-pref="Relaxed">Relaxed</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Fit Verdict & Zone Telemetry -->
+          <div class="fit-results">
+            <!-- Verdict Strip -->
+            <div class="verdict-strip">
+              <div class="verdict-size-box">
+                <span class="verdict-k">Recommended Size</span>
+                <div class="verdict-size-row">
+                  <span class="verdict-size" id="recSize">M</span>
+                  <span class="verdict-confidence tabular" id="recConfidence">95 / 100 match</span>
+                </div>
+                <p class="verdict-runner" id="recRunnerUp">Runner-up: L (88 / 100)</p>
+              </div>
+
+              <div class="verdict-risk-box">
+                <div class="risk-top-row">
+                  <span class="verdict-k">Return risk estimate</span>
+                  <span class="risk-tag" id="riskBandTag">Low Risk</span>
+                </div>
+                <div class="risk-number tabular" id="returnRiskPct">18.4%</div>
+                <p class="verdict-advice" id="bracketingAdvice">High-confidence single-size match. Zero need to bracket sizes.</p>
+              </div>
+            </div>
+
+            <!-- Zone Ease Map -->
+            <div class="zones-card">
+              <div class="block-head">
+                <h3>Anatomical ease distribution</h3>
+                <span class="legend-note">Target envelope centered</span>
+              </div>
+              <div id="zonesList" class="zones-list"></div>
+            </div>
+
+            <!-- Risk Decomposition + Tailoring Notes -->
+            <div class="fit-lower-grid">
+              <div class="sub-panel">
+                <h3>Return risk breakdown</h3>
+                <div class="risk-bars">
+                  <div class="risk-bar-item">
+                    <div class="risk-bar-head">
+                      <span>Geometric fit mismatch</span>
+                      <span class="tabular" id="riskFitVal">4.2%</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" id="riskFitBar"></div></div>
+                  </div>
+                  <div class="risk-bar-item">
+                    <div class="risk-bar-head">
+                      <span>Visual drape uncertainty</span>
+                      <span class="tabular" id="riskDrapeVal">19.5%</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" id="riskDrapeBar"></div></div>
+                  </div>
+                  <div class="risk-bar-item">
+                    <div class="risk-bar-head">
+                      <span>Size bracketing propensity</span>
+                      <span class="tabular" id="riskBracketVal">2.5%</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" id="riskBracketBar"></div></div>
+                  </div>
+                </div>
+                <p class="tryon-link-note" id="tryonLinkNote">
+                  The scenario assumes 66% less visual uncertainty after a preview.
+                </p>
+              </div>
+
+              <div class="sub-panel">
+                <h3>Tailoring &amp; grading notes</h3>
+                <ul class="notes-list" id="tailoringNotesList"></ul>
+                <div class="size-matrix-wrap">
+                  <table class="size-matrix" aria-label="Fit score comparison across all sizes">
+                    <thead>
+                      <tr>
+                        <th>Size</th>
+                        <th>Fit Score</th>
+                        <th>Shoulder</th>
+                        <th>Chest</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sizeMatrixBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Capsule Wardrobe & Merchant Return-Cost Impact -->
+    <section id="impact" class="impact-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-tag">03 / Capsule Compatibility &amp; Sustainability ROI</p>
+            <h2>What goes with it?</h2>
+          </div>
+          <p class="section-subtitle">
+            Score how the candidate piece pairs with your existing wardrobe silhouettes, and model the
+            financial and reverse-logistics carbon savings for fashion commerce teams.
+          </p>
+        </div>
+
+        <div class="impact-grid">
+          <!-- Left: Capsule Wardrobe Compatibility -->
+          <div class="gallery-panel">
+            <div class="panel-top">
+              <div>
+                <h3>Capsule wardrobe check</h3>
+                <p class="panel-desc">Toggle pieces already in your closet to evaluate tonal and silhouette harmony with <strong id="capsuleTargetName">selected garment</strong>.</p>
+              </div>
+              <div class="score-callout">
+                <span class="score-big tabular" id="capsuleScore">89</span>
+                <span class="score-denom">/ 100</span>
+              </div>
+            </div>
+
+            <div class="capsule-kpis">
+              <div class="mini-kpi">
+                <span class="mini-k">Outfits unlocked</span>
+                <span class="mini-v tabular" id="capsuleOutfits">6</span>
+              </div>
+              <div class="mini-kpi">
+                <span class="mini-k">Est. annual wears</span>
+                <span class="mini-v tabular" id="capsuleWears">41</span>
+              </div>
+              <div class="mini-kpi">
+                <span class="mini-k">Cost per wear</span>
+                <span class="mini-v tabular" id="capsuleCpw">$11.95</span>
+              </div>
+            </div>
+
+            <p class="capsule-verdict" id="capsuleVerdict"></p>
+
+            <div class="wardrobe-toggles" id="wardrobeToggles" aria-label="Your existing wardrobe staples"></div>
+
+            <div class="pairings-list" id="pairingsList"></div>
+          </div>
+
+          <!-- Right: Return-Cost & Carbon Avoidance Calculator -->
+          <div class="gallery-panel">
+            <div class="panel-top">
+              <div>
+                <h3>Storefront return-cost &amp; carbon impact</h3>
+                <p class="panel-desc">Quantify annual margin recovery and reverse-logistics emissions avoided by deploying virtual try-on + fit geometry at checkout.</p>
+              </div>
+            </div>
+
+            <div class="impact-controls">
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="impactOrders">Monthly Apparel Orders</label>
+                  <output id="outOrders" class="tabular">4,500</output>
+                </div>
+                <input type="range" id="impactOrders" min="250" max="25000" step="250" value="4500">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="impactAov">Average Order Value (USD)</label>
+                  <output id="outAov" class="tabular">$215</output>
+                </div>
+                <input type="range" id="impactAov" min="45" max="750" step="5" value="215">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="impactReturnRate">Current Return Rate</label>
+                  <output id="outReturnRate" class="tabular">32.0%</output>
+                </div>
+                <input type="range" id="impactReturnRate" min="10" max="55" step="1" value="32">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="impactProcCost">Reverse-Logistics Handling Cost</label>
+                  <output id="outProcCost" class="tabular">$18.50</output>
+                </div>
+                <input type="range" id="impactProcCost" min="6" max="45" step="0.5" value="18.5">
+              </div>
+            </div>
+
+            <div class="impact-results-grid">
+              <div class="impact-metric metric-featured">
+                <span class="mini-k">Projected Annual Margin Recovered</span>
+                <span class="metric-hero tabular" id="resAnnualSavings">$96,193</span>
+                <span class="metric-sub tabular" id="resQuarterlySavings">$24,048 / quarter</span>
+              </div>
+              <div class="impact-metric">
+                <span class="mini-k">Returns Avoided / Year</span>
+                <span class="metric-val tabular" id="resAvoidedReturns">1,978</span>
+                <span class="metric-sub tabular" id="resNewReturnRate">Rate: 32.0% → 28.3%</span>
+              </div>
+              <div class="impact-metric">
+                <span class="mini-k">Reverse-Logistics CO₂e Avoided</span>
+                <span class="metric-val tabular" id="resCo2Tonnes">8.31 t</span>
+                <span class="metric-sub tabular" id="resCo2Kg">8,308 kg CO₂e / year</span>
+              </div>
+            </div>
+
+            <p class="methodology-note" id="impactMethodology">
+              Model estimate assuming 68% of apparel returns stem from fit/drape mismatch, combining direct handling cost with 14% average markdown/restocking recovery.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div>
+        <span class="wordmark footer-mark">AtelierFit</span>
+        <p class="footer-copy">
+          Built for HackTheFashion Global '26. Integrates the Clothsy AI Virtual Try-On API v1 via a zero-dependency local Python proxy.
+        </p>
+      </div>
+      <div class="footer-meta">
+        <span>Responsible AI: Adult 18+ consent enforced · AI-generated outputs explicitly labeled</span>
+        <span>MIT License · Local server · No key in browser storage</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Clothsy API Settings Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="settings-drawer hidden" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <p class="section-tag">Clothsy AI Integration</p>
+        <h2 id="drawerTitle">API Key &amp; Live Mode</h2>
+      </div>
+      <button type="button" id="closeSettingsBtn" class="icon-close" aria-label="Close settings drawer">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="connection-card" id="connectionCard">
+        <div class="conn-row">
+          <span class="mini-k">Active Mode</span>
+          <span class="conn-badge" id="drawerModeBadge">Demo Mode</span>
+        </div>
+        <div class="conn-row">
+          <span class="mini-k">Server Key</span>
+          <span class="tabular" id="drawerMaskedKey">Not configured</span>
+        </div>
+        <div class="conn-row">
+          <span class="mini-k">Clothsy Credits</span>
+          <span class="tabular" id="drawerCredits">—</span>
+        </div>
+      </div>
+
+      <form id="apiKeyForm" class="key-form" novalidate>
+        <div class="field-stack">
+          <label for="apiKeyInput" class="field-label">Clothsy Developer API Key</label>
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="text-input"
+            placeholder="Paste developer key"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <p class="field-hint">
+            Generate your free key in the Clothsy AI dashboard under <strong>Developer API</strong>.
+            The key is held only in your local Python backend process and is never written to client code.
+          </p>
+        </div>
+
+        <div class="field-stack">
+          <label for="baseUrlInput" class="field-label">Clothsy API Base URL</label>
+          <input
+            type="url"
+            id="baseUrlInput" readonly
+            class="text-input"
+            value="https://api.clothsyai.fabricvton.com/api/v1"
+          >
+        </div>
+
+        <div class="drawer-actions">
+          <button type="submit" id="saveKeyBtn" class="btn btn-primary btn-full">Verify &amp; enable Live Mode</button>
+          <button type="button" id="refreshCreditsBtn" class="btn btn-outline btn-full hidden">Refresh remaining credits</button>
+          <button type="button" id="disconnectKeyBtn" class="btn btn-ghost btn-full hidden">Return to Demo Mode</button>
+        </div>
+
+        <div class="drawer-feedback hidden" id="drawerFeedback" role="alert"></div>
+      </form>
+
+      <div class="endpoint-spec">
+        <h3>Wired Clothsy v1 Endpoints</h3>
+        <ul>
+          <li><code>GET /account</code> — Validates key &amp; reads live credit balance</li>
+          <li><code>POST /images</code> — Uploads local JPEG/PNG (&le;4 MB) for 24h imageId</li>
+          <li><code>POST /tryons</code> — Starts async try-on with <code>Idempotency-Key</code> &amp; <code>consent: true</code></li>
+          <li><code>POST /tryons/sync</code> — Single-call synchronous try-on wait option</li>
+          <li><code>GET /tryons/{id}</code> — Polls status every 2.5s until <code>resultUrl</code> is ready</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/studio-render.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

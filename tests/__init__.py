@@ -1,0 +1,1 @@
+"""AtelierFit tests."""
